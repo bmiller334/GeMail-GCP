@@ -65,6 +65,7 @@ function ensureSheetTabsExist() {
     "Rules": ["Sender Email", "Action"],
     "Extracted Data": [],
     "Rule Suggestions": ["Sender", "Suggested Label", "Evidence", "Date Created"],
+    "Label Suggestions": ["Suggested Label", "Sender", "Subject", "Date Created"],
     "Historical Logs": [] // This will be populated dynamically by the logger
   };
   

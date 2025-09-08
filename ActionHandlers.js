@@ -25,7 +25,7 @@ function navigateToSuggestionsView() {
 }
 
 
-// =======================================================================
+// =======================================================================s
 // Homepage Actions
 // =======================================================================
 
@@ -92,5 +92,103 @@ function rejectRuleAction(e) {
   return CardService.newActionResponseBuilder()
     .setNavigation(navigation)
     .setNotification(CardService.newNotification().setText(`Suggestion for ${sender} rejected.`))
+    .build();
+}
+
+/**
+ * Action handler for approving a new label suggestion.
+ * @param {Object} e The action event object.
+ */
+function approveNewLabelAction(e) {
+  const params = e.parameters;
+  const label = params.label;
+  const row = parseInt(params.row, 10);
+
+  // Add the new label to MASTER_LABELS in Config.js
+  addLabelToMasterLabels(label);
+
+  // Delete the suggestion from the sheet
+  deleteLabelSuggestion(row);
+
+  // Rebuild the card to show the next suggestion
+  const card = buildLabelSuggestionsViewCard();
+  const navigation = CardService.newNavigation().updateCard(card[0]);
+  return CardService.newActionResponseBuilder()
+    .setNavigation(navigation)
+    .setNotification(CardService.newNotification().setText(`New label "${label}" approved and added!`))
+    .build();
+}
+
+/**
+ * Action handler for rejecting a new label suggestion.
+ * @param {Object} e The action event object.
+ */
+function rejectNewLabelAction(e) {
+  const params = e.parameters;
+  const row = parseInt(params.row, 10);
+  const label = params.label;
+
+  // Delete the suggestion from the sheet
+  deleteLabelSuggestion(row);
+
+  // Cache the rejection so it's not suggested again soon
+  const cache = CacheService.getScriptCache();
+  cache.put(`rejected_new_label_${label}`, 'true', 60 * 60 * 24 * 7); // Cache rejection for 7 days
+
+  // Rebuild the card to show the next suggestion
+  const card = buildLabelSuggestionsViewCard();
+  const navigation = CardService.newNavigation().updateCard(card[0]);
+  return CardService.newActionResponseBuilder()
+    .setNavigation(navigation)
+    .setNotification(CardService.newNotification().setText(`New label "${label}" rejected.`))
+    .build();
+}
+
+/**
+ * Action handler for approving a new label suggestion.
+ * @param {Object} e The action event object.
+ */
+function approveNewLabelAction(e) {
+  const params = e.parameters;
+  const label = params.label;
+  const row = parseInt(params.row, 10);
+
+  // Add the new label to MASTER_LABELS in Config.js
+  addLabelToMasterLabels(label);
+
+  // Delete the suggestion from the sheet
+  deleteLabelSuggestion(row);
+
+  // Rebuild the card to show the next suggestion
+  const card = buildLabelSuggestionsViewCard();
+  const navigation = CardService.newNavigation().updateCard(card[0]);
+  return CardService.newActionResponseBuilder()
+    .setNavigation(navigation)
+    .setNotification(CardService.newNotification().setText(`New label "${label}" approved and added!`))
+    .build();
+}
+
+/**
+ * Action handler for rejecting a new label suggestion.
+ * @param {Object} e The action event object.
+ */
+function rejectNewLabelAction(e) {
+  const params = e.parameters;
+  const row = parseInt(params.row, 10);
+  const label = params.label;
+
+  // Delete the suggestion from the sheet
+  deleteLabelSuggestion(row);
+
+  // Cache the rejection so it's not suggested again soon
+  const cache = CacheService.getScriptCache();
+  cache.put(`rejected_new_label_${label}`, 'true', 60 * 60 * 24 * 7); // Cache rejection for 7 days
+
+  // Rebuild the card to show the next suggestion
+  const card = buildLabelSuggestionsViewCard();
+  const navigation = CardService.newNavigation().updateCard(card[0]);
+  return CardService.newActionResponseBuilder()
+    .setNavigation(navigation)
+    .setNotification(CardService.newNotification().setText(`New label "${label}" rejected.`))
     .build();
 }

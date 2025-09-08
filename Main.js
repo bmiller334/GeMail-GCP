@@ -83,24 +83,14 @@ function processEmailBatches(state) {
       break;
     }
 
-    // --- OPTIMIZATION START ---
-    const messages = threads.map(thread => thread.getMessages()[0]);
-    const messageIds = messages.map(message => message.getId());
-
-    // Batch fetch all message details in one API call
-    const requests = messageIds.map(id => ({
-      method: "GET",
-      endpoint: `https://www.googleapis.com/gmail/v1/users/me/messages/${id}?format=metadata`,
-      requestBody: {}
-    }));
-    const responses = Gmail.Users.Messages.batchGet({ ids: messageIds, format: "full" });
-    state.apiCallCounts.gmail++;
-    // --- OPTIMIZATION END ---
-
     state.processedInBatch = 0;
     for (let i = 0; i < threads.length; i++) {
       const thread = threads[i];
-      const messageData = responses.messages[i];
+      const message = thread.getMessages()[0]; // Get the message from the thread
+      state.apiCallCounts.gmail++; // Account for this API call
+      const messageId = message.getId();
+      const messageData = GmailApp.getMessageById(messageId); // Get full message data
+      state.apiCallCounts.gmail++; // Account for this API call
       processSingleEmail(thread, messageData, state, rules);
     }
     if (threads.length < BATCH_SIZE) break;

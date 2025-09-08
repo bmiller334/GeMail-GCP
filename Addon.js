@@ -66,6 +66,17 @@ function buildHomepageViewCard() {
     card.addSection(suggestionsSection);
   }
 
+  // NEW: Panel for Label Suggestions
+  const labelSuggestionCount = getLabelSuggestionCount();
+  if (labelSuggestionCount > 0) {
+    const labelSuggestionsSection = CardService.newCardSection().setHeader("New Label Suggestions");
+    const labelSuggestionsNavAction = CardService.newAction().setFunctionName('navigateToLabelSuggestionsView');
+    labelSuggestionsSection.addWidget(CardService.newButtonSet().addButton(
+      CardService.newTextButton().setText(`Review New Label Suggestions (${labelSuggestionCount})`).setOnClickAction(labelSuggestionsNavAction)
+    ));
+    card.addSection(labelSuggestionsSection);
+  }
+
   // Panel 4: Manual Control
   const controlSection = CardService.newCardSection().setHeader("Manual Control");
   const runAction = CardService.newAction().setFunctionName('runManualCleanupAction');
@@ -77,6 +88,7 @@ function buildHomepageViewCard() {
 
   return [card.build()];
 }
+
 
 /**
  * Builds the card for the contextual (single email) view.
@@ -172,6 +184,62 @@ function buildSuggestionsViewCard() {
         row: suggestion.row.toString(),
         sender: suggestion.sender, // Pass sender to cache rejection
         label: suggestion.label
+      });
+    const rejectButton = CardService.newTextButton().setText("Reject").setOnClickAction(rejectAction);
+
+    section.addWidget(CardService.newButtonSet().addButton(approveButton).addButton(rejectButton));
+    card.addSection(section);
+  }
+  
+  // Add a back button
+  const backAction = CardService.newAction().setFunctionName('navigateToHomepage');
+  const backButton = CardService.newTextButton().setText("Back to Dashboard").setOnClickAction(backAction);
+  card.setFixedFooter(CardService.newFixedFooter().setPrimaryButton(backButton));
+
+  return [card.build()];
+}
+
+/**
+ * Builds the interactive card for reviewing new label suggestions.
+ */
+function buildLabelSuggestionsViewCard() {
+  const card = CardService.newCardBuilder();
+  card.setHeader(CardService.newCardHeader()
+    .setTitle("New Label Suggestions")
+    .setSubtitle("Review AI-proposed labels"));
+
+  const suggestions = getLabelSuggestionsFromSheet();
+
+  if (suggestions.length === 0) {
+    const section = CardService.newCardSection();
+    section.addWidget(CardService.newTextParagraph().setText("No new label suggestions to review."));
+    card.addSection(section);
+  } else {
+    // Display one suggestion at a time
+    const suggestion = suggestions[0]; // suggestion object is {label, sender, subject, date, row}
+    const section = CardService.newCardSection()
+      .setHeader(`Suggestion ${suggestion.row - 1}/${suggestions.length + suggestion.row - 2}`); // A bit of math to show progress
+
+    const suggestionText = `The AI suggests a new label: <b>${suggestion.label}</b><br>
+                            For emails from: ${suggestion.sender}<br>
+                            Subject: ${suggestion.subject}`;
+    section.addWidget(CardService.newTextParagraph().setText(suggestionText));
+
+    // Approve Button
+    const approveAction = CardService.newAction()
+      .setFunctionName('approveNewLabelAction')
+      .setParameters({
+        label: suggestion.label,
+        row: suggestion.row.toString()
+      });
+    const approveButton = CardService.newTextButton().setText("Approve").setOnClickAction(approveAction);
+
+    // Reject Button
+    const rejectAction = CardService.newAction()
+      .setFunctionName('rejectNewLabelAction')
+      .setParameters({
+        row: suggestion.row.toString(),
+        label: suggestion.label // Pass label to cache rejection
       });
     const rejectButton = CardService.newTextButton().setText("Reject").setOnClickAction(rejectAction);
 
